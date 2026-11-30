@@ -40,6 +40,10 @@ const httpsKeyPath = process.env.HTTPS_KEY_PATH;
 const disableHTTPServer = process.env.DISABLE_HTTP_SERVER === 'true';
 const k_sink = process.env.K_SINK || undefined;
 const jsonata_transform_file_name = process.env.JSONATA_TRANSFORM_FILE_NAME || undefined;
+// Maximum accepted request body size, in any format supported by the `bytes`
+// package (e.g. "512kb", "10mb"). Express defaults to 100kb, which is too small
+// for many events.
+const httpMaxBodySize = process.env.HTTP_MAX_BODY_SIZE || '10mb';
 
 if (disableHTTPServer && (!httpsKeyPath || !fs.existsSync(httpsKeyPath) || !httpsCertPath || !fs.existsSync(httpsCertPath))) {
    throw new Error(`HTTP and HTTPS server are both disabled, disableHTTPServer='${disableHTTPServer}', httpsKeyPath='${httpsKeyPath}', httpsCertPath=${httpsCertPath}`);
@@ -187,9 +191,9 @@ app.use((req, res, next) => {
         next();
     });
 });
-app.use(express.json());
-app.use(express.text());
-app.use(express.raw({type: '*/*'}));
+app.use(express.json({limit: httpMaxBodySize}));
+app.use(express.text({limit: httpMaxBodySize}));
+app.use(express.raw({type: '*/*', limit: httpMaxBodySize}));
 app.use((req, res, next) => {
     if (Buffer.isBuffer(req.body)) {
         try {
