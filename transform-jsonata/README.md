@@ -47,6 +47,13 @@ docker push "${IMAGE_NAME}"
 docker run --user $(id -u):$(id -g) -ti --rm --mount src="$(pwd)/examples",dst=/var/examples,type=bind -e NODE_ENV=development -e JSONATA_TRANSFORM_FILE_NAME=/var/examples/ce_apiserversource_kubevirt.jsonata -p 8080:8080 "${IMAGE_NAME}"
 ```
 
+### Request body size
+
+Incoming request bodies are limited to `10mb` by default. Larger requests are
+rejected with `413 Payload Too Large`. Use the `HTTP_MAX_BODY_SIZE` environment
+variable to change the limit (for example `-e HTTP_MAX_BODY_SIZE=50mb`). Any value
+supported by the [bytes](https://www.npmjs.com/package/bytes) package works.
+
 ### Testing the example
 
 ```shell
